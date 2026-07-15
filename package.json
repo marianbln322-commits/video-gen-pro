@@ -1,0 +1,17 @@
+{
+  "name": "longform-agent-canvas",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One-click long-form video agent for Google AI Studio Build mode",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "2.11.0"
+  }
+}

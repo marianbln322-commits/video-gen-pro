@@ -1,0 +1,1 @@
+"""Sports Market Analyzer API."""

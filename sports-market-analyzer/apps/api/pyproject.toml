@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sports-market-analyzer-api"
+version = "0.1.0"
+description = "Multi-sport odds analysis API"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic==1.14.1",
+  "celery[redis]==5.4.0",
+  "fastapi==0.115.8",
+  "httpx==0.28.1",
+  "psycopg[binary]==3.2.4",
+  "pydantic-settings==2.7.1",
+  "redis==5.2.1",
+  "sqlalchemy==2.0.38",
+  "uvicorn[standard]==0.34.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-cov==6.0.0",
+  "ruff==0.9.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "integration: tests requiring an explicitly configured isolated PostgreSQL test database",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

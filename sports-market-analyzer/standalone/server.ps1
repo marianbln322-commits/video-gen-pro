@@ -160,6 +160,7 @@ function Remove-StaleState {
 function Start-ServerProcess {
     Ensure-StateDirectory
     $state = Read-JsonFile -Path $Script:StatePath
+    $launchedProcess = $null
 
     if (Test-StateOwnsLiveProcess -State $state) {
         if (Test-HealthEndpoint) {
@@ -192,8 +193,8 @@ function Start-ServerProcess {
         Remove-Item -LiteralPath $Script:LogPath, $Script:ErrorLogPath -Force -ErrorAction SilentlyContinue
         $quotedScriptPath = '"{0}"' -f $PSCommandPath.Replace('"', '\"')
         $arguments = "-NoProfile -ExecutionPolicy Bypass -File $quotedScriptPath -Mode Serve"
-        $process = Start-Process -FilePath $powershellPath -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -RedirectStandardOutput $Script:LogPath -RedirectStandardError $Script:ErrorLogPath -PassThru
-        Write-Host "Serverul local a fost lansat (PID $($process.Id)). Astept readiness..."
+        $launchedProcess = Start-Process -FilePath $powershellPath -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $PSScriptRoot -RedirectStandardOutput $Script:LogPath -RedirectStandardError $Script:ErrorLogPath -PassThru
+        Write-Host "Serverul local a fost lansat (PID $($launchedProcess.Id)). Astept readiness..."
     }
 
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
@@ -206,6 +207,23 @@ function Start-ServerProcess {
                 return
             }
         }
+        elseif ($null -ne $launchedProcess) {
+            # Procesul nou poate ocupa portul cu putin timp inainte sa scrie fisierul
+            # de stare. Cat timp exact procesul lansat de noi ruleaza, readiness-ul
+            # continua in loc sa il confunde cu un proces strain.
+            $launchedProcess.Refresh()
+            if ($launchedProcess.HasExited) {
+                $details = ""
+                if (Test-Path -LiteralPath $Script:ErrorLogPath -PathType Leaf) {
+                    $errorContent = Get-Content -LiteralPath $Script:ErrorLogPath -Raw -ErrorAction SilentlyContinue
+                    if (-not [string]::IsNullOrWhiteSpace([string]$errorContent)) {
+                        $details = " Detalii: $(([string]$errorContent).Trim())"
+                    }
+                }
+                throw "Procesul server s-a inchis inainte sa devina disponibil.$details"
+            }
+            continue
+        }
         elseif (-not (Test-PortAcceptingConnections)) {
             continue
         }
@@ -216,9 +234,9 @@ function Start-ServerProcess {
 
     $details = ""
     if (Test-Path -LiteralPath $Script:ErrorLogPath -PathType Leaf) {
-        $errorText = (Get-Content -LiteralPath $Script:ErrorLogPath -Raw -ErrorAction SilentlyContinue).Trim()
-        if ($errorText) {
-            $details = " Detalii: $errorText"
+        $errorContent = Get-Content -LiteralPath $Script:ErrorLogPath -Raw -ErrorAction SilentlyContinue
+        if (-not [string]::IsNullOrWhiteSpace([string]$errorContent)) {
+            $details = " Detalii: $(([string]$errorContent).Trim())"
         }
     }
     throw "Serverul local nu a devenit disponibil in 15 secunde.$details"

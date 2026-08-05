@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b14">
+  <meta name="description" content="Market Lens - demonstratie offline cu date sportive integral sintetice.">
+  <title>Market Lens | Sports Market Analyzer</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Sari la continut</a>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#/" aria-label="Market Lens - Dashboard">
+        <span class="brand-mark" aria-hidden="true">ML</span>
+        <span><strong>Market Lens</strong><small>Sports Market Analyzer</small></span>
+      </a>
+      <nav class="nav-scroll" aria-label="Navigatie principala">
+        <a class="nav-link" data-nav="dashboard" href="#/">Dashboard</a>
+        <a class="nav-link" data-nav="events" href="#/events">Evenimente</a>
+        <a class="nav-link" data-nav="coverage" href="#/provider-coverage">Acoperire provider</a>
+        <a class="nav-link" data-nav="opportunities" href="#/opportunities">Oportunitati</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="shell main-shell" tabindex="-1">
+    <noscript>
+      <section class="panel notice notice-danger">
+        <strong>JavaScript este dezactivat.</strong>
+        <p>Aceasta aplicatie offline are nevoie de JavaScript activat pentru a calcula si afisa datele sintetice locale.</p>
+      </section>
+    </noscript>
+    <div id="app" aria-live="polite"></div>
+  </main>
+  <footer class="shell site-footer">
+    <p><strong>Demonstratie offline.</strong> Toate evenimentele, casele si cotele sunt sintetice. Nu reprezinta pariuri, disponibilitate reala sau recomandari.</p>
+  </footer>
+</body>
+</html>
